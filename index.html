@@ -1072,7 +1072,7 @@
         <div>Bar</div>
         <div>Vibes</div>
       </div>
-      <!-- Injected by JS -->
+      <div id="strain-rows"></div>
     </div>
   </section>
 
@@ -1224,7 +1224,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2024 Drag n Fly. All rights reserved.</span>
+      <span>© <span id="footer-year"></span> Drag n Fly. All rights reserved.</span>
       <span>Made with 🌿 in Cape Town</span>
     </div>
     <p class="footer-disclaimer">
@@ -1324,7 +1324,7 @@
             <div class="product-strain">${p.strain}</div>
             <div class="product-desc">${p.desc}</div>
             <div class="product-footer">
-              <div class="product-price">R${p.price} <sub>/ gram</sub></div>
+              <div class="product-price">R${p.price} <sub>/ ${p.cat === 'flower' || p.cat === 'concentrate' ? 'gram' : 'pack'}</sub></div>
               <button class="add-btn" onclick="addToCart(${p.id})" aria-label="Add ${p.name} to cart">+</button>
             </div>
           </div>
@@ -1338,9 +1338,10 @@
 
     // ─── RENDER STRAINS ──────────────────────────────────────────
     function renderStrains() {
-      const list = document.getElementById('strain-list');
+      const rows = document.getElementById('strain-rows');
       const dots = { sativa: '#39FF14', indica: '#8B5CF6', hybrid: '#FFD700' };
-      list.innerHTML += STRAINS.map(s => `
+      const maxThc = 35;
+      rows.innerHTML = STRAINS.map(s => `
         <div class="strain-row reveal">
           <div class="strain-name">
             <span class="strain-dot" style="background:${dots[s.type]}"></span>
@@ -1350,7 +1351,7 @@
           <div>${s.thc}%</div>
           <div>
             <div class="thc-bar-wrap">
-              <div class="thc-bar" style="width:0%" data-thc="${s.thc}"></div>
+              <div class="thc-bar" style="width:0%" data-thc="${Math.round((s.thc / maxThc) * 100)}"></div>
             </div>
           </div>
           <div style="font-size:0.8rem;color:var(--muted)">${s.vibes}</div>
@@ -1561,6 +1562,7 @@
       renderProducts('all');
       renderStrains();
       renderReviews();
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
       // observe all .reveal elements
       setTimeout(() => {
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
