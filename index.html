@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drag n Fly | Premium Cannabis – South Africa</title>
+  <meta name="description" content="Drag n Fly – South Africa's coolest cannabis lifestyle store. Premium buds, concentrates & accessories. Cape Town vibes, world-class quality." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & VARS ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #39FF14;
+      --lime:    #BAFF29;
+      --gold:    #FFD700;
+      --earth:   #8B4513;
+      --smoke:   #1a1a2e;
+      --deep:    #0d0d1a;
+      --card:    #16213e;
+      --text:    #f0ece2;
+      --muted:   #9a9a9a;
+      --radius:  16px;
+      --font-head: 'Bebas Neue', cursive;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--deep); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 3px; }
+
+    /* ─── CANVAS BACKGROUND ────────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    /* ─── NAV ───────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(13,13,26,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(57,255,20,0.15);
+      transition: padding 0.3s;
+    }
+    nav.scrolled { padding: 0.6rem 2rem; }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .nav-logo img { width: 44px; height: 44px; filter: drop-shadow(0 0 8px var(--green)); }
+    .nav-logo span {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--green), var(--lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      transition: color 0.25s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--green);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--green);
+      color: var(--deep) !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 700 !important;
+      transition: background 0.25s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--lime) !important; transform: scale(1.05); }
+    .nav-cta::after { display: none !important; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--green);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* ─── HERO ──────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding: 8rem 2rem 4rem;
+      z-index: 1;
+    }
+
+    .hero-inner { max-width: 800px; }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1.1rem;
+      border: 1px solid var(--green);
+      border-radius: 30px;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(4rem, 14vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: 4px;
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+    .hero-title .line1 {
+      display: block;
+      background: linear-gradient(135deg, var(--green) 0%, var(--lime) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(57,255,20,0.4));
+    }
+    .hero-title .line2 {
+      display: block;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 1.5rem auto 2.5rem;
+      max-width: 520px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      line-height: 1.7;
+      animation: fadeUp 1s 0.2s ease both;
+    }
+    .hero-sub strong { color: var(--green); }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 1.1s 0.3s ease both;
+    }
+
+    .btn-primary {
+      padding: 0.85rem 2.2rem;
+      background: var(--green);
+      color: var(--deep);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(57,255,20,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 0 35px rgba(57,255,20,0.55); }
+
+    .btn-outline {
+      padding: 0.85rem 2.2rem;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 40px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+    .hero-scroll {
+      margin-top: 4rem;
+      animation: bounce 2s infinite;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .hero-scroll svg { display: block; margin: 0.5rem auto 0; }
+
+    /* ─── MARQUEE TICKER ───────────────────────────────────── */
+    .ticker {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      background: var(--green);
+      padding: 0.65rem 0;
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 3rem;
+      animation: ticker 25s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-inner span {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--deep);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .ticker-inner span::after { content: '🌿'; }
+
+    /* ─── SECTION COMMON ───────────────────────────────────── */
+    section { position: relative; z-index: 2; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+    .section-desc {
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 560px;
+    }
+
+    /* ─── ABOUT ─────────────────────────────────────────────── */
+    #about {
+      padding: 6rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: visible;
+    }
+    .about-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid rgba(57,255,20,0.25);
+      box-shadow: 0 0 60px rgba(57,255,20,0.12);
+    }
+    #about-canvas { width: 100%; height: 100%; display: block; }
+
+    .about-badge {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      background: var(--gold);
+      color: var(--deep);
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255,215,0,0.4);
+      animation: spin-badge 20s linear infinite;
+    }
+
+    .about-content { }
+    .about-content .section-desc { margin: 1.5rem 0 2rem; }
+    .about-stats {
+      display: flex;
+      gap: 2rem;
+    }
+    .stat { }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 2.5rem;
+      color: var(--green);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ─── MENU / PRODUCTS ───────────────────────────────────── */
+    #menu {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .menu-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .menu-header .section-desc { margin: 1rem auto 0; }
+
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.5rem 1.3rem;
+      border: 1.5px solid rgba(57,255,20,0.3);
+      border-radius: 30px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--green);
+      color: var(--deep);
+      border-color: var(--green);
+      font-weight: 700;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.75rem;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid rgba(57,255,20,0.1);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(57,255,20,0.15);
+      border-color: rgba(57,255,20,0.4);
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      background: linear-gradient(135deg, #0d1f0d, #1a3320);
+      position: relative;
+      overflow: hidden;
+    }
+    .product-img canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+    }
+    .product-img .emoji {
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 0 20px rgba(57,255,20,0.5));
+    }
+    .product-tag {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: var(--green);
+      color: var(--deep);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      z-index: 3;
+    }
+    .product-tag.indica { background: #8B5CF6; color: #fff; }
+    .product-tag.hybrid { background: var(--gold); color: var(--deep); }
+
+    .product-body {
+      padding: 1.25rem;
+    }
+    .product-name {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.35rem;
+    }
+    .product-strain {
+      font-size: 0.78rem;
+      color: var(--green);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .product-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .product-price {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+    .product-price sub { font-size: 0.7rem; color: var(--muted); font-family: var(--font-body); }
+    .add-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--green);
+      border: none;
+      color: var(--deep);
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .add-btn:hover { transform: scale(1.15); box-shadow: 0 0 15px rgba(57,255,20,0.6); }
+
+    /* ─── CULTURE / SA VIBES ────────────────────────────────── */
+    #culture {
+      padding: 6rem 2rem;
+      background: linear-gradient(180deg, transparent, rgba(57,255,20,0.04), transparent);
+    }
+    .culture-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .culture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .culture-card {
+      background: var(--card);
+      border: 1px solid rgba(57,255,20,0.1);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .culture-card:hover { transform: translateY(-6px); border-color: rgba(57,255,20,0.35); }
+    .culture-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .culture-card h3 {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+      color: var(--lime);
+    }
+    .culture-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+    /* ─── AGE GATE (overlay, initially hidden) ──────────────── */
+    #age-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+    #age-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .age-logo { font-size: 5rem; margin-bottom: 1.5rem; animation: float 3s ease-in-out infinite; }
+    #age-gate h2 {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, var(--green), var(--lime));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+    #age-gate p { color: var(--muted); margin-bottom: 2rem; max-width: 400px; line-height: 1.7; }
+    .age-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .age-yes, .age-no {
+      padding: 0.8rem 2rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s;
+    }
+    .age-yes { background: var(--green); color: var(--deep); }
+    .age-yes:hover { transform: scale(1.05); }
+    .age-no { background: rgba(255,255,255,0.1); color: var(--text); }
+    .age-no:hover { transform: scale(1.05); }
+    .age-legal { font-size: 0.72rem; color: var(--muted); margin-top: 1.5rem; max-width: 360px; }
+
+    /* ─── STRAINS MAP ───────────────────────────────────────── */
+    #strains {
+      padding: 6rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .strain-list {
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .strain-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+      align-items: center;
+      padding: 1.2rem 1.5rem;
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+      border: 1px solid rgba(57,255,20,0.08);
+      transition: border-color 0.25s, background 0.25s;
+      cursor: pointer;
+      gap: 1rem;
+    }
+    .strain-row:hover { border-color: rgba(57,255,20,0.3); background: #1e2d3e; }
+    .strain-row.header {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: default;
+      background: transparent;
+      border-color: transparent;
+    }
+    .strain-row.header:hover { background: transparent; border-color: transparent; }
+    .strain-name { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 1px; display: flex; align-items: center; gap: 0.75rem; }
+    .strain-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .thc-bar-wrap { background: rgba(255,255,255,0.07); border-radius: 10px; height: 8px; overflow: hidden; }
+    .thc-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--green), var(--lime)); transition: width 1.2s ease; }
+    .badge-type {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      padding: 0.2rem 0.65rem;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .badge-type.sativa { background: rgba(57,255,20,0.15); color: var(--green); border: 1px solid rgba(57,255,20,0.3); }
+    .badge-type.indica { background: rgba(139,92,246,0.15); color: #A78BFA; border: 1px solid rgba(139,92,246,0.3); }
+    .badge-type.hybrid { background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+
+    /* ─── HOW IT WORKS ──────────────────────────────────────── */
+    #how {
+      padding: 6rem 2rem;
+      background: linear-gradient(180deg, transparent, rgba(57,255,20,0.03), transparent);
+    }
+    .how-inner { max-width: 900px; margin: 0 auto; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 36px; left: 10%;
+      width: 80%; height: 2px;
+      background: linear-gradient(90deg, var(--green), transparent);
+      z-index: 0;
+    }
+    .step { text-align: center; position: relative; z-index: 1; }
+    .step-num {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      color: var(--green);
+      margin: 0 auto 1.25rem;
+      box-shadow: 0 0 25px rgba(57,255,20,0.2);
+    }
+    .step h4 { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 1px; margin-bottom: 0.5rem; }
+    .step p { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+    /* ─── TESTIMONIALS ──────────────────────────────────────── */
+    #reviews {
+      padding: 6rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .review-card {
+      background: var(--card);
+      border: 1px solid rgba(57,255,20,0.1);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: transform 0.3s;
+    }
+    .review-card:hover { transform: translateY(-5px); }
+    .review-stars { color: var(--gold); font-size: 1rem; margin-bottom: 1rem; letter-spacing: 3px; }
+    .review-text { font-size: 0.92rem; color: var(--text); line-height: 1.75; margin-bottom: 1.25rem; font-style: italic; }
+    .review-author { display: flex; align-items: center; gap: 0.75rem; }
+    .review-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #005c00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .review-name { font-weight: 600; font-size: 0.9rem; }
+    .review-location { font-size: 0.75rem; color: var(--muted); }
+
+    /* ─── NEWSLETTER ────────────────────────────────────────── */
+    #newsletter {
+      padding: 6rem 2rem;
+      text-align: center;
+    }
+    .newsletter-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .newsletter-form input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.85rem 1.5rem;
+      background: var(--card);
+      border: 1px solid rgba(57,255,20,0.3);
+      border-radius: 30px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s;
+    }
+    .newsletter-form input:focus { border-color: var(--green); }
+    .newsletter-form input::placeholder { color: var(--muted); }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 4rem 2rem 2rem;
+      border-top: 1px solid rgba(57,255,20,0.1);
+    }
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand p { color: var(--muted); font-size: 0.88rem; line-height: 1.8; margin-top: 1rem; }
+    .footer-socials { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+    .social-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(57,255,20,0.1);
+      border: 1px solid rgba(57,255,20,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      text-decoration: none;
+    }
+    .social-btn:hover { background: var(--green); border-color: var(--green); }
+    footer h4 { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 1px; margin-bottom: 1.25rem; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--green); }
+    .footer-hours p { font-size: 0.88rem; color: var(--muted); line-height: 1.9; }
+    .footer-hours span { color: var(--green); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-disclaimer { font-size: 0.72rem; color: #555; line-height: 1.7; margin-top: 1rem; text-align: center; max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+    /* ─── CART BUTTON (STICKY) ──────────────────────────────── */
+    #cart-btn {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      z-index: 999;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: var(--green);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 0 25px rgba(57,255,20,0.45);
+      transition: transform 0.2s;
+    }
+    #cart-btn:hover { transform: scale(1.1); }
+    #cart-count {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: var(--gold);
+      color: var(--deep);
+      font-size: 0.7rem;
+      font-weight: 700;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+    #cart-count.bump { animation: bump 0.3s ease; }
+
+    /* ─── TOAST NOTIFICATION ────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 6rem; right: 2rem;
+      z-index: 1000;
+      background: var(--card);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translateX(120%);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 260px;
+    }
+    #toast.show { transform: translateX(0); }
+    #toast .toast-icon { font-size: 1.2rem; }
+
+    /* ─── MOBILE NAV DRAWER ─────────────────────────────────── */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 990;
+      background: rgba(13,13,26,0.97);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-head);
+      font-size: 2.5rem;
+      letter-spacing: 3px;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--green); }
+
+    /* ─── ANIMATIONS ────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50%       { transform: translateY(-15px) rotate(5deg); }
+    }
+    @keyframes spin-badge {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes bump {
+      0%  { transform: scale(1); }
+      50% { transform: scale(1.5); }
+      100%{ transform: scale(1); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(57,255,20,0.3); }
+      50%       { box-shadow: 0 0 50px rgba(57,255,20,0.7); }
+    }
+
+    /* ─── REVEAL ON SCROLL ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; }
+      .culture-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .steps::before { display: none; }
+      .strain-row { grid-template-columns: 1fr 1fr; font-size: 0.85rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .culture-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .strain-row { grid-template-columns: 1fr; }
+      .strain-row.header { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── CANVAS BG ─────────────────────────────────────────── -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ── AGE GATE ──────────────────────────────────────────── -->
+  <div id="age-gate">
+    <div class="age-logo">🌿</div>
+    <h2>WELCOME TO<br>DRAG N FLY</h2>
+    <p>By entering, you confirm you are <strong>18 years or older</strong> and agree to our Terms &amp; Conditions. Cannabis use is for adults only.</p>
+    <div class="age-btns">
+      <button class="age-yes" onclick="enterSite()">Yes, I'm 18+</button>
+      <button class="age-no" onclick="window.location='https://www.google.com'">Not Yet</button>
+    </div>
+    <p class="age-legal">Cannabis is legal for personal use (18+) in South Africa per the Constitutional Court judgment of 2018 (Minister of Justice v Prince). Drag n Fly complies with all applicable laws.</p>
+  </div>
+
+  <!-- ── NAV ───────────────────────────────────────────────── -->
+  <nav id="nav">
+    <a class="nav-logo" href="#hero">
+      <img src="logo.svg" alt="Drag n Fly leaf logo" />
+      <span>DRAG N FLY</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#strains">Strains</a></li>
+      <li><a href="#culture">Culture</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#newsletter" class="nav-cta">Order Now</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ── MOBILE MENU ────────────────────────────────────────── -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#menu" onclick="closeMenu()">MENU</a>
+    <a href="#strains" onclick="closeMenu()">STRAINS</a>
+    <a href="#culture" onclick="closeMenu()">CULTURE</a>
+    <a href="#how" onclick="closeMenu()">HOW IT WORKS</a>
+    <a href="#reviews" onclick="closeMenu()">REVIEWS</a>
+    <a href="#newsletter" onclick="closeMenu()" style="color:var(--green)">ORDER NOW</a>
+  </div>
+
+  <!-- ── HERO ──────────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🌍 Cape Town · South Africa</div>
+      <h1 class="hero-title">
+        <span class="line1">DRAG</span>
+        <span class="line2">&amp; FLY</span>
+      </h1>
+      <p class="hero-sub">South Africa's most <strong>elevated</strong> cannabis lifestyle experience. Premium flower, concentrates &amp; accessories — grown with love, sold with pride. <em>Eish, this good.</em></p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn-primary">🌿 Browse the Menu</a>
+        <a href="#strains" class="btn-outline">🔥 View Strains</a>
+      </div>
+      <div class="hero-scroll">
+        Scroll to vibe
+        <svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M8 2v14M2 10l6 8 6-8" stroke="#39FF14" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TICKER ─────────────────────────────────────────────── -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-inner" id="ticker-inner">
+      <span>Premium Flower</span>
+      <span>Cape Town Grown</span>
+      <span>Drag n Fly</span>
+      <span>Sativa · Indica · Hybrid</span>
+      <span>Free Delivery Cape Town CBD</span>
+      <span>Same-Day Delivery</span>
+      <span>Legal Personal Use</span>
+      <span>Blesser Special Daily</span>
+      <span>Premium Flower</span>
+      <span>Cape Town Grown</span>
+      <span>Drag n Fly</span>
+      <span>Sativa · Indica · Hybrid</span>
+      <span>Free Delivery Cape Town CBD</span>
+      <span>Same-Day Delivery</span>
+      <span>Legal Personal Use</span>
+      <span>Blesser Special Daily</span>
+    </div>
+  </div>
+
+  <!-- ── ABOUT ──────────────────────────────────────────────── -->
+  <section id="about">
+    <div class="about-visual">
+      <div class="about-canvas-wrap">
+        <canvas id="about-canvas"></canvas>
+      </div>
+      <div class="about-badge">EST<br>2024<br>🌿</div>
+    </div>
+    <div class="about-content reveal">
+      <span class="section-label">Our Story</span>
+      <h2 class="section-title">Born From<br>The Cape</h2>
+      <p class="section-desc">
+        Drag n Fly started as a dream under the shadow of Table Mountain — a vision to bring world-class cannabis culture to Mzansi. We work with local small-scale growers, honour the country's rich dagga heritage, and push the boundaries of what a cannabis experience can be. <em>No skeles. Only fire.</em>
+      </p>
+      <div class="about-stats">
+        <div class="stat"><div class="stat-num">50+</div><div class="stat-lbl">Premium Strains</div></div>
+        <div class="stat"><div class="stat-num">1K+</div><div class="stat-lbl">Happy Customers</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">South African</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MENU ───────────────────────────────────────────────── -->
+  <section id="menu">
+    <div class="menu-header reveal">
+      <span class="section-label">The Menu</span>
+      <h2 class="section-title">Top Shelf Only</h2>
+      <p class="section-desc">Hand-selected, lab-tested, locally grown. Because you deserve the best.</p>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" data-filter="all">All</button>
+      <button class="tab-btn" data-filter="flower">🌸 Flower</button>
+      <button class="tab-btn" data-filter="concentrate">💎 Concentrates</button>
+      <button class="tab-btn" data-filter="edible">🍃 Edibles</button>
+      <button class="tab-btn" data-filter="accessory">🔥 Accessories</button>
+    </div>
+    <div class="products-grid" id="products-grid">
+      <!-- Injected by JS -->
+    </div>
+  </section>
+
+  <!-- ── STRAINS ────────────────────────────────────────────── -->
+  <section id="strains">
+    <div class="reveal">
+      <span class="section-label">Strain Guide</span>
+      <h2 class="section-title">Know Your Weed</h2>
+      <p class="section-desc">All our strains are third-party tested. THC % shown as avg. lab result.</p>
+    </div>
+    <div class="strain-list" id="strain-list">
+      <div class="strain-row header">
+        <div>Strain</div>
+        <div>Type</div>
+        <div>THC %</div>
+        <div>Bar</div>
+        <div>Vibes</div>
+      </div>
+      <div id="strain-rows"></div>
+    </div>
+  </section>
+
+  <!-- ── CULTURE ────────────────────────────────────────────── -->
+  <section id="culture">
+    <div class="culture-inner">
+      <div style="text-align:center" class="reveal">
+        <span class="section-label">South African Vibes</span>
+        <h2 class="section-title">Proudly Mzansi 🇿🇦</h2>
+        <p class="section-desc" style="margin:1rem auto">We're not just selling herb — we're celebrating a culture.</p>
+      </div>
+      <div class="culture-grid">
+        <div class="culture-card reveal">
+          <div class="culture-icon">🏔️</div>
+          <h3>Table Mountain Grown</h3>
+          <p>Our flagship strains are cultivated in the Western Cape's legendary micro-climate — rich fynbos air, ocean breezes and year-round sun make for something truly special.</p>
+        </div>
+        <div class="culture-card reveal">
+          <div class="culture-icon">🥁</div>
+          <h3>Township Roots</h3>
+          <p>Deeply inspired by the dagga culture that has existed in South Africa for centuries — from Rastafari traditions to Xhosa herbal knowledge. We honour those roots every day.</p>
+        </div>
+        <div class="culture-card reveal">
+          <div class="culture-icon">🌊</div>
+          <h3>Surf & Session</h3>
+          <p>Cape Town surfers, skaters, artists and music lovers — this place is yours. We keep packs ready for your next sunset sesh at Muizenberg or a late-night jam at your local.</p>
+        </div>
+        <div class="culture-card reveal">
+          <div class="culture-icon">🎨</div>
+          <h3>Local Art Collabs</h3>
+          <p>Every month we partner with Cape Town street artists to design our limited-edition packaging — supporting the creative community while making your stash look fire.</p>
+        </div>
+        <div class="culture-card reveal">
+          <div class="culture-icon">⚖️</div>
+          <h3>Legal & Ethical</h3>
+          <p>Operating in line with the 2018 Constitutional Court ruling on personal use. We advocate for full legalisation, fair access and the end of dagga criminalisation in SA.</p>
+        </div>
+        <div class="culture-card reveal">
+          <div class="culture-icon">🌱</div>
+          <h3>Grow Your Own</h3>
+          <p>We sell premium seeds and starter kits for home cultivation. Because the right to grow your own is yours — we just help you do it right. Fully legal, fully organic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ───────────────────────────────────────── -->
+  <section id="how">
+    <div class="how-inner">
+      <div style="text-align:center" class="reveal">
+        <span class="section-label">How It Works</span>
+        <h2 class="section-title">Easy as 1-2-3</h2>
+        <p class="section-desc" style="margin:1rem auto">Getting your hands on premium South African bud has never been this smooth.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <h4>Browse the Menu</h4>
+          <p>Explore our curated selection of strains, concentrates, edibles and gear — all tested and trusted.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <h4>Place Your Order</h4>
+          <p>Add to cart, select delivery or in-store pickup in Cape Town. Fully discreet packaging.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <h4>Verify &amp; Confirm</h4>
+          <p>Quick 18+ verification (SA ID or passport). We take compliance seriously. Always.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">04</div>
+          <h4>Fly High</h4>
+          <p>Same-day delivery within the Cape Town CBD. Relax, your order's on its way. 🚀</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── REVIEWS ────────────────────────────────────────────── -->
+  <section id="reviews">
+    <div style="text-align:center" class="reveal">
+      <span class="section-label">Reviews</span>
+      <h2 class="section-title">The People's Verdict</h2>
+      <p class="section-desc" style="margin:1rem auto">Real customers, real vibes. Read what the community says.</p>
+    </div>
+    <div class="reviews-grid" id="reviews-grid">
+      <!-- Injected by JS -->
+    </div>
+  </section>
+
+  <!-- ── NEWSLETTER ─────────────────────────────────────────── -->
+  <section id="newsletter">
+    <div class="newsletter-inner reveal">
+      <span class="section-label">Stay in the Loop</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem)">Get the Blesser<br>Specials First</h2>
+      <p class="section-desc" style="margin:1rem auto">Drop deals, new strain drops, event invites and more — straight to your inbox. No spam, just fire.</p>
+      <form class="newsletter-form" onsubmit="subscribeEmail(event)">
+        <input type="email" placeholder="your@email.com" required aria-label="Email address" id="newsletter-email"/>
+        <button type="submit" class="btn-primary">🔥 Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="nav-logo" href="#hero" style="display:inline-flex;text-decoration:none">
+          <img src="logo.svg" alt="Drag n Fly" width="36" height="36" style="filter:drop-shadow(0 0 6px var(--green))"/>
+          <span style="font-family:var(--font-head);font-size:1.5rem;letter-spacing:2px;background:linear-gradient(135deg,var(--green),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent">DRAG N FLY</span>
+        </a>
+        <p>Cape Town's premium cannabis lifestyle store. Celebrating South Africa's culture, one session at a time.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="#" aria-label="Instagram">📸</a>
+          <a class="social-btn" href="#" aria-label="WhatsApp">💬</a>
+          <a class="social-btn" href="#" aria-label="TikTok">🎵</a>
+          <a class="social-btn" href="#" aria-label="Twitter">🐦</a>
+        </div>
+      </div>
+      <div>
+        <h4>Navigate</h4>
+        <ul class="footer-links">
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#strains">Strains</a></li>
+          <li><a href="#culture">Culture</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul class="footer-links">
+          <li><a href="#">Age Policy</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+          <li><a href="#">Responsible Use</a></li>
+          <li><a href="#">Delivery Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-hours">
+        <h4>Hours &amp; Location</h4>
+        <p>📍 <span>Cape Town CBD, Western Cape</span></p>
+        <p>📞 <span>+27 21 000 0000</span></p>
+        <br/>
+        <p>Mon–Fri <span>09:00 – 19:00</span></p>
+        <p>Saturday <span>10:00 – 18:00</span></p>
+        <p>Sunday <span>11:00 – 16:00</span></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footer-year"></span> Drag n Fly. All rights reserved.</span>
+      <span>Made with 🌿 in Cape Town</span>
+    </div>
+    <p class="footer-disclaimer">
+      DISCLAIMER: Cannabis is legal for personal private use by adults 18+ in South Africa per Constitutional Court ruling (Minister of Justice and Constitutional Development v Prince [2018] ZACC 30). Sale and commercial distribution remains regulated. Drag n Fly operates as a cannabis lifestyle and accessories retailer in compliance with current South African law. This website contains cannabis-related content intended for adults only. Do not drive or operate machinery under the influence. Keep out of reach of children and pets.
+    </p>
+  </footer>
+
+  <!-- ── CART BUTTON ────────────────────────────────────────── -->
+  <button id="cart-btn" onclick="toggleCart()" aria-label="View cart">
+    🛒
+    <span id="cart-count">0</span>
+  </button>
+
+  <!-- ── TOAST ──────────────────────────────────────────────── -->
+  <div id="toast" role="alert">
+    <span class="toast-icon">🌿</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ── LOGO SVG (inline fallback, real file created separately) ── -->
+  <script>
+    // ─── PRODUCTS DATA ─────────────────────────────────────────
+    const PRODUCTS = [
+      { id:1, cat:'flower', name:'Cape Town Kush', strain:'OG Kush × SA Landrace', type:'indica', desc:'Deep relaxation meets earthy Cape vibes. Perfect for evening sessions watching the mountain turn purple.', price:220, emoji:'🌿', tag:'Indica' },
+      { id:2, cat:'flower', name:'Mzansi Haze', strain:'Super Silver Haze', type:'sativa', desc:'Pure energy and creativity. The strain that built Cape Town\'s murals — uplifting, citrusy and distinctly South African.', price:180, emoji:'✨', tag:'Sativa' },
+      { id:3, cat:'flower', name:'Fynbos Frost', strain:'White Widow × Local', type:'hybrid', desc:'Crystal-coated and fragrant — smells like the fynbos after rain. Balanced high, beautiful buds. Absolute banger.', price:260, emoji:'❄️', tag:'Hybrid' },
+      { id:4, cat:'flower', name:'Township Sunset', strain:'Purple Haze × Durban Poison', type:'sativa', desc:'The legendary Durban Poison bloodline meets Purple Haze for a uniquely African sativa experience. Euphoric. Electric.', price:200, emoji:'🌅', tag:'Sativa' },
+      { id:5, cat:'concentrate', name:'Rosin Reef', strain:'Cape Town Kush Rosin', type:'indica', desc:'Cold-pressed, no solvents, pure fire. Our in-house rosin is made from the same top-shelf flower you know and love.', price:450, emoji:'💎', tag:'Indica' },
+      { id:6, cat:'concentrate', name:'Live Resin Lekker', strain:'Mzansi Haze Live Resin', type:'sativa', desc:'Flash-frozen at harvest to preserve every terpene. Tastes exactly like the live plant. Absolutely lekker.', price:520, emoji:'🔥', tag:'Sativa' },
+      { id:7, cat:'edible', name:'Braai Space Brownies', strain:'25mg THC each', type:'hybrid', desc:'Inspired by Mzansi braai culture — rich chocolate, a hint of caramel and exactly 25mg per piece. Start slow, bru.', price:150, emoji:'🍫', tag:'Hybrid' },
+      { id:8, cat:'edible', name:'Rooibos Gummies', strain:'10mg THC per gummy', type:'sativa', desc:'Made with real Cederberg rooibos extract. Five gummies per pack, 10mg THC each. Proudly South African wellness.', price:120, emoji:'🍬', tag:'Sativa' },
+      { id:9, cat:'accessory', name:'Bolo Tie Pipe', strain:'Hand-blown borosilicate', type:null, desc:'A pipe inspired by SA\'s iconic bolo tie — hand-blown by a Cape Town glass artist. Functional art. Very lekker.', price:380, emoji:'🎨', tag:null },
+      { id:10, cat:'accessory', name:'Shisa Nyama Papers', strain:'Organic Unbleached', type:null, desc:'Ultra-thin, slow-burning rolling papers inspired by the township shisa nyama tradition. 50 leaves per pack.', price:45, emoji:'📜', tag:null },
+      { id:11, cat:'flower', name:'Blouberg Bliss', strain:'Blue Dream × Local', type:'hybrid', desc:'Looking out over the bay from Blouberg is peak Cape Town. This strain delivers the same feeling — calm, clear, beautiful.', price:190, emoji:'🌊', tag:'Hybrid' },
+      { id:12, cat:'concentrate', name:'Table Mountain Wax', strain:'Fynbos Frost Wax', type:'hybrid', desc:'Amber, terpy, potent. Our budder-style concentrate pays homage to the iconic flat-topped mountain that defines Cape Town.', price:480, emoji:'🏔️', tag:'Hybrid' },
+    ];
+
+    const STRAINS = [
+      { name:'Cape Town Kush', type:'indica', thc:24, vibes:'😴 Chill · 💆 Relax · 🌙 Sleep' },
+      { name:'Mzansi Haze',   type:'sativa', thc:22, vibes:'⚡ Energy · 🎨 Creative · 😁 Happy' },
+      { name:'Fynbos Frost',  type:'hybrid', thc:27, vibes:'⚖️ Balance · 💬 Social · 🌺 Calm' },
+      { name:'Township Sunset', type:'sativa', thc:21, vibes:'🌅 Euphoric · 🎵 Music · 🔥 Uplifting' },
+      { name:'Blouberg Bliss', type:'hybrid', thc:19, vibes:'🌊 Dreamy · 🧘 Focus · 🎯 Clear' },
+      { name:'Durban Dynamite', type:'sativa', thc:26, vibes:'💥 Energetic · 🏃 Active · 🎤 Talkative' },
+      { name:'Knysna OG',     type:'indica', thc:23, vibes:'🌲 Earthy · 🛁 Couch-lock · 😌 Peaceful' },
+      { name:'Soweto Diesel', type:'hybrid', thc:25, vibes:'⛽ Fuel · 🤩 Uplifting · 🎶 Jamming' },
+    ];
+
+    const REVIEWS = [
+      { stars:5, text:'"Eish, this is genuinely the best flower I have ever had in Cape Town. Mzansi Haze had me painting for 6 hours straight. Absolute fire. Delivery was quick and discreet. 10/10."', name:'Themba K.', loc:'Woodstock, Cape Town', avatar:'👨🏾' },
+      { stars:5, text:'"Fynbos Frost is everything. Smells unbelievable — like the mountain after rain. The packaging is art too. Really supporting local legends here. Will never go anywhere else."', name:'Jade v.D.', loc:'Sea Point, Cape Town', avatar:'👩🏼' },
+      { stars:5, text:'"Braai Space Brownies slapped. Ate one, thought it didn\'t work, ate another... bru. Started slow — had the most profound evening of my life. Highly recommend."', name:'Sipho M.', loc:'Khayelitsha, Cape Town', avatar:'👨🏿' },
+      { stars:5, text:'"I love that they support local artists and have SA-specific strains like Township Sunset. Durban Poison bloodline is chef\'s kiss. This place gets the culture 100%."', name:'Aisha R.', loc:'Bo-Kaap, Cape Town', avatar:'👩🏽' },
+      { stars:5, text:'"The Cape Town Kush is my weekly essential. Great price, insane quality. The Bolo Tie pipe I ordered is a literal work of art — every session feels ceremonial. Top shelf always."', name:'Riaan B.', loc:'Stellenbosch', avatar:'👨🏻' },
+      { stars:5, text:'"As someone who grows their own, their seed range is incredible. Got a starter kit too — proper instructions, all organic. Drag n Fly is genuinely changing the game in SA."', name:'Nokwanda N.', loc:'Obs, Cape Town', avatar:'👩🏿' },
+    ];
+
+    // ─── STATE ──────────────────────────────────────────────────
+    let cartCount = 0;
+    let activeFilter = 'all';
+
+    // ─── AGE GATE ────────────────────────────────────────────────
+    function enterSite() {
+      document.getElementById('age-gate').classList.add('hidden');
+      sessionStorage.setItem('age-verified', '1');
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('age-verified')) {
+        document.getElementById('age-gate').classList.add('hidden');
+      }
+    });
+
+    // ─── NAV SCROLL ─────────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ─── HAMBURGER ──────────────────────────────────────────────
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+    function closeMenu() { document.getElementById('mobile-menu').classList.remove('open'); }
+
+    // ─── RENDER PRODUCTS ────────────────────────────────────────
+    function renderProducts(filter) {
+      const grid = document.getElementById('products-grid');
+      const filtered = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card reveal" data-id="${p.id}">
+          <div class="product-img">
+            <canvas class="card-canvas" data-seed="${p.id}"></canvas>
+            <span class="emoji">${p.emoji}</span>
+            ${p.tag ? `<span class="product-tag ${p.type || ''}">${p.tag}</span>` : ''}
+          </div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-strain">${p.strain}</div>
+            <div class="product-desc">${p.desc}</div>
+            <div class="product-footer">
+              <div class="product-price">R${p.price} <sub>/ ${p.cat === 'flower' || p.cat === 'concentrate' ? 'gram' : 'pack'}</sub></div>
+              <button class="add-btn" onclick="addToCart(${p.id})" aria-label="Add ${p.name} to cart">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      // re-observe reveals
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      // draw card canvases
+      setTimeout(drawCardCanvases, 50);
+    }
+
+    // ─── RENDER STRAINS ──────────────────────────────────────────
+    function renderStrains() {
+      const rows = document.getElementById('strain-rows');
+      const dots = { sativa: '#39FF14', indica: '#8B5CF6', hybrid: '#FFD700' };
+      const maxThc = 35;
+      rows.innerHTML = STRAINS.map(s => `
+        <div class="strain-row reveal">
+          <div class="strain-name">
+            <span class="strain-dot" style="background:${dots[s.type]}"></span>
+            ${s.name}
+          </div>
+          <div><span class="badge-type ${s.type}">${s.type}</span></div>
+          <div>${s.thc}%</div>
+          <div>
+            <div class="thc-bar-wrap">
+              <div class="thc-bar" style="width:0%" data-thc="${Math.round((s.thc / maxThc) * 100)}"></div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted)">${s.vibes}</div>
+        </div>
+      `).join('');
+    }
+
+    // ─── RENDER REVIEWS ──────────────────────────────────────────
+    function renderReviews() {
+      document.getElementById('reviews-grid').innerHTML = REVIEWS.map(r => `
+        <div class="review-card reveal">
+          <div class="review-stars">${'★'.repeat(r.stars)}</div>
+          <p class="review-text">${r.text}</p>
+          <div class="review-author">
+            <div class="review-avatar">${r.avatar}</div>
+            <div>
+              <div class="review-name">${r.name}</div>
+              <div class="review-location">📍 ${r.loc}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ─── TABS ────────────────────────────────────────────────────
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderProducts(activeFilter);
+      });
+    });
+
+    // ─── ADD TO CART ─────────────────────────────────────────────
+    function addToCart(id) {
+      cartCount++;
+      document.getElementById('cart-count').textContent = cartCount;
+      document.getElementById('cart-count').classList.remove('bump');
+      void document.getElementById('cart-count').offsetWidth;
+      document.getElementById('cart-count').classList.add('bump');
+      const p = PRODUCTS.find(x => x.id === id);
+      showToast(`${p.emoji} ${p.name} added!`);
+    }
+
+    function toggleCart() {
+      showToast(`🛒 ${cartCount} item${cartCount !== 1 ? 's' : ''} in cart — checkout coming soon!`);
+    }
+
+    // ─── TOAST ───────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast').classList.add('show');
+      toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+    }
+
+    // ─── NEWSLETTER ──────────────────────────────────────────────
+    function subscribeEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value;
+      showToast(`🌿 You're on the list: ${email}`);
+      document.getElementById('newsletter-email').value = '';
+    }
+
+    // ─── SCROLL REVEAL ───────────────────────────────────────────
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          // animate THC bars
+          entry.target.querySelectorAll && entry.target.querySelectorAll('.thc-bar').forEach(bar => {
+            bar.style.width = bar.dataset.thc + '%';
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    // ─── BG CANVAS ───────────────────────────────────────────────
+    (function initBgCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * W;
+          this.y = Math.random() * H;
+          this.r = Math.random() * 2 + 0.5;
+          this.vx = (Math.random() - 0.5) * 0.4;
+          this.vy = -Math.random() * 0.5 - 0.1;
+          this.alpha = Math.random() * 0.6 + 0.2;
+          this.color = Math.random() > 0.6 ? '#39FF14' : Math.random() > 0.5 ? '#BAFF29' : '#FFD700';
+        }
+        update() {
+          this.x += this.vx; this.y += this.vy;
+          if (this.y < -10) this.reset();
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = this.alpha;
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 180; i++) particles.push(new Particle());
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    // ─── ABOUT CANVAS (spinning leaf fractal) ────────────────────
+    (function initAboutCanvas() {
+      const canvas = document.getElementById('about-canvas');
+      const ctx = canvas.getContext('2d');
+      let size, t = 0;
+
+      function resize() {
+        size = canvas.width = canvas.height = canvas.offsetWidth || 400;
+      }
+      resize();
+      new ResizeObserver(resize).observe(canvas.parentElement);
+
+      function drawLeaf(cx, cy, r, angle, depth, alpha) {
+        if (depth === 0 || r < 2) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.5, r * 0.35, r * 0.55, 0, 0, Math.PI * 2);
+        const g = ctx.createRadialGradient(0, -r * 0.4, 0, 0, -r * 0.5, r * 0.6);
+        g.addColorStop(0, '#39FF14');
+        g.addColorStop(1, 'rgba(0,60,0,0)');
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.restore();
+        drawLeaf(cx + Math.cos(angle - 0.5) * r, cy + Math.sin(angle - 0.5) * r, r * 0.62, angle - 0.42, depth - 1, alpha * 0.72);
+        drawLeaf(cx + Math.cos(angle + 0.5) * r, cy + Math.sin(angle + 0.5) * r, r * 0.62, angle + 0.42, depth - 1, alpha * 0.72);
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, size, size);
+        const cx = size / 2, cy = size * 0.75;
+        const r = size * 0.28;
+        // stem
+        ctx.save();
+        ctx.strokeStyle = '#4a9a20';
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, cy - r * 1.8);
+        ctx.stroke();
+        ctx.restore();
+        drawLeaf(cx, cy - r * 0.2, r, -Math.PI / 2 + Math.sin(t) * 0.08, 7, 0.85);
+        t += 0.012;
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    // ─── CARD MINI CANVASES ──────────────────────────────────────
+    function drawCardCanvases() {
+      document.querySelectorAll('.card-canvas').forEach(canvas => {
+        const seed = parseInt(canvas.dataset.seed, 10);
+        canvas.width = canvas.offsetWidth || 260;
+        canvas.height = canvas.offsetHeight || 260;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        // random but seeded swirls
+        const hue = (seed * 47) % 360;
+        for (let i = 0; i < 6; i++) {
+          const x = (seed * 31 + i * 73) % W;
+          const y = (seed * 17 + i * 53) % H;
+          const r = 30 + (seed * i * 7) % 60;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, `hsla(${(hue + i*30) % 360},100%,50%,0.18)`);
+          g.addColorStop(1, 'transparent');
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+      });
+    }
+
+    // ─── INIT ────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProducts('all');
+      renderStrains();
+      renderReviews();
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      // observe all .reveal elements
+      setTimeout(() => {
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      }, 100);
+    });
+  </script>
+</body>
+</html>
